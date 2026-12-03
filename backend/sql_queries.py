@@ -48,6 +48,27 @@ def get_plans_by_user(user_id):
     return _execute_select(query, (user_id,))
 
 
+def get_user_plans(user_id):
+    """Fetch all workout plans belonging to a specific user."""
+    return get_plans_by_user(user_id)
+
+
+def get_all_exercises():
+    """Fetch exercises with the fields used by the plan builder and workout logger."""
+    query = """
+        SELECT
+            e.exercise_id,
+            e.name,
+            mg.name AS muscle_group,
+            e.equipment,
+            e.difficulty
+        FROM exercises e
+        INNER JOIN muscle_groups mg ON e.muscle_group_id = mg.muscle_group_id
+        ORDER BY e.name ASC;
+    """
+    return _execute_select(query)
+
+
 def get_all_muscle_groups():
     """Fetch all muscle groups for filter dropdowns."""
     query = """
@@ -67,6 +88,23 @@ def get_all_equipment_types():
     """
     rows = _execute_select(query)
     return [row["equipment"] for row in rows]
+
+
+def get_filter_options():
+    """Fetch distinct exercise catalog values used by the app's filters."""
+    muscle_group_rows = get_all_muscle_groups()
+    muscle_groups = [row["name"] for row in muscle_group_rows]
+    body_regions = sorted({row["body_region"] for row in muscle_group_rows})
+    equipment = get_all_equipment_types()
+    difficulty_rows = _execute_select(
+        "SELECT DISTINCT difficulty FROM exercises ORDER BY difficulty ASC;"
+    )
+    return {
+        "muscle_groups": muscle_groups,
+        "body_regions": body_regions,
+        "equipment": equipment,
+        "difficulties": [row["difficulty"] for row in difficulty_rows],
+    }
 
 
 # =============================================================================
@@ -92,7 +130,7 @@ def get_weekly_schedule(user_id, plan_id, day_of_week=None):
             e.difficulty,
             pe.target_sets,
             pe.target_reps,
-            (pe.target_sets * pe.target_reps) AS total_reps
+            (pe.target_sets * pe.target_reps) AS total_target_reps
         FROM users u
         INNER JOIN workout_plans wp ON u.user_id = wp.user_id
         INNER JOIN plan_exercises pe ON wp.plan_id = pe.plan_id
@@ -172,6 +210,7 @@ def get_popular_exercises(muscle_group=None, equipment=None, difficulty=None, to
             e.equipment,
             e.difficulty,
             COUNT(DISTINCT wp.plan_id) AS active_plan_count,
+            COUNT(pe.plan_exercise_id) AS total_weekly_slots,
             ROUND(AVG(pe.target_sets), 1) AS avg_target_sets,
             ROUND(AVG(pe.target_reps), 1) AS avg_target_reps
         FROM exercises e
