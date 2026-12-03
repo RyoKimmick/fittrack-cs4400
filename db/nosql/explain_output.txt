@@ -1,0 +1,320 @@
+============================================================================
+FitTrack MongoDB Secondary Index Diagnostic Report
+============================================================================
+Generated At:        2026-12-02 22:32:54
+Database:            fittrack_nosql
+Collection:          workout_logs (212 total documents)
+Index Created:       { user_id: 1, session_date: -1 } (name: idx_user_session_date)
+Access Pattern #1:   Fetch user_id=1 workouts in the last 30 days, sorted newest-first
+Filter Window:       2026-11-02 to 2026-12-02
+
+----------------------------------------------------------------------------
+BEFORE vs. AFTER COMPARISON SUMMARY
+----------------------------------------------------------------------------
+Metric                    | BEFORE (No Index)      | AFTER (Indexed)       
+----------------------------------------------------------------------------
+Execution Stages          | SORT -> COLLSCAN       | FETCH -> IXSCAN       
+Index Used                | NONE (Collection Scan) | idx_user_session_date 
+In-Memory SORT Stage      | True                   | False                 
+nReturned                 | 16                     | 16                    
+totalDocsExamined         | 212                    | 16                    
+totalKeysExamined         | 0                      | 16                    
+executionTimeMillis       | 7                      | 17                    
+----------------------------------------------------------------------------
+
+ACTIVE INDEXES ON workout_logs:
+[
+  {
+    "v": 2,
+    "key": {
+      "_id": 1
+    },
+    "name": "_id_"
+  },
+  {
+    "v": 2,
+    "key": {
+      "user_id": 1,
+      "session_date": -1
+    },
+    "name": "idx_user_session_date"
+  }
+]
+
+============================================================================
+RAW EXPLAIN OUTPUT — BEFORE INDEX (COLLSCAN + SORT)
+============================================================================
+{
+  "queryPlanner": {
+    "namespace": "fittrack_nosql.workout_logs",
+    "parsedQuery": {
+      "$and": [
+        {
+          "user_id": {
+            "$eq": 1
+          }
+        },
+        {
+          "session_date": {
+            "$lte": "2026-12-02 22:32:54.167000"
+          }
+        },
+        {
+          "session_date": {
+            "$gte": "2026-11-02 22:32:54.167000"
+          }
+        }
+      ]
+    },
+    "indexFilterSet": false,
+    "queryHash": "B3727926",
+    "planCacheShapeHash": "B3727926",
+    "planCacheKey": "D33EDBC0",
+    "optimizationTimeMillis": 2,
+    "optimizationTimeMicros": 2536,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "SORT",
+      "sortPattern": {
+        "session_date": -1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "$and": [
+            {
+              "user_id": {
+                "$eq": 1
+              }
+            },
+            {
+              "session_date": {
+                "$lte": "2026-12-02 22:32:54.167000"
+              }
+            },
+            {
+              "session_date": {
+                "$gte": "2026-11-02 22:32:54.167000"
+              }
+            }
+          ]
+        },
+        "nss": "fittrack_nosql.workout_logs",
+        "direction": "forward"
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 16,
+    "executionTimeMillis": 7,
+    "executionTimeMicros": 7695,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 212,
+    "executionStages": {
+      "isCached": false,
+      "stage": "SORT",
+      "nReturned": 16,
+      "executionTimeMillisEstimate": 0,
+      "works": 230,
+      "advanced": 16,
+      "needTime": 213,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "sortPattern": {
+        "session_date": -1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "totalDataSizeSorted": 23461,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledRecords": 0,
+      "spilledBytes": 0,
+      "spilledDataStorageSize": 0,
+      "peakTrackedMemBytes": 23461,
+      "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "$and": [
+            {
+              "user_id": {
+                "$eq": 1
+              }
+            },
+            {
+              "session_date": {
+                "$lte": "2026-12-02 22:32:54.167000"
+              }
+            },
+            {
+              "session_date": {
+                "$gte": "2026-11-02 22:32:54.167000"
+              }
+            }
+          ]
+        },
+        "nReturned": 16,
+        "executionTimeMillisEstimate": 0,
+        "works": 213,
+        "advanced": 16,
+        "needTime": 196,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "nss": "fittrack_nosql.workout_logs",
+        "direction": "forward",
+        "docsExamined": 212,
+        "seeks": 0
+      }
+    },
+    "allPlansExecution": []
+  }
+}
+
+============================================================================
+RAW EXPLAIN OUTPUT — AFTER INDEX (IXSCAN, NO IN-MEMORY SORT)
+============================================================================
+{
+  "queryPlanner": {
+    "namespace": "fittrack_nosql.workout_logs",
+    "parsedQuery": {
+      "$and": [
+        {
+          "user_id": {
+            "$eq": 1
+          }
+        },
+        {
+          "session_date": {
+            "$lte": "2026-12-02 22:32:54.167000"
+          }
+        },
+        {
+          "session_date": {
+            "$gte": "2026-11-02 22:32:54.167000"
+          }
+        }
+      ]
+    },
+    "indexFilterSet": false,
+    "queryHash": "B3727926",
+    "planCacheShapeHash": "B3727926",
+    "planCacheKey": "246F8819",
+    "optimizationTimeMillis": 2,
+    "optimizationTimeMicros": 2966,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "FETCH",
+      "nss": "fittrack_nosql.workout_logs",
+      "inputStage": {
+        "stage": "IXSCAN",
+        "nss": "fittrack_nosql.workout_logs",
+        "keyPattern": {
+          "user_id": 1,
+          "session_date": -1
+        },
+        "indexName": "idx_user_session_date",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "user_id": [],
+          "session_date": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "user_id": [
+            "[1, 1]"
+          ],
+          "session_date": [
+            "[new Date(1796250774167), new Date(1793658774167)]"
+          ]
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 16,
+    "executionTimeMillis": 17,
+    "executionTimeMicros": 17080,
+    "totalKeysExamined": 16,
+    "totalDocsExamined": 16,
+    "executionStages": {
+      "isCached": false,
+      "stage": "FETCH",
+      "nReturned": 16,
+      "executionTimeMillisEstimate": 16,
+      "works": 17,
+      "advanced": 16,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 1,
+      "restoreState": 1,
+      "isEOF": 1,
+      "nss": "fittrack_nosql.workout_logs",
+      "docsExamined": 16,
+      "alreadyHasObj": 0,
+      "inputStage": {
+        "stage": "IXSCAN",
+        "nReturned": 16,
+        "executionTimeMillisEstimate": 16,
+        "works": 17,
+        "advanced": 16,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "nss": "fittrack_nosql.workout_logs",
+        "keyPattern": {
+          "user_id": 1,
+          "session_date": -1
+        },
+        "indexName": "idx_user_session_date",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "user_id": [],
+          "session_date": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "user_id": [
+            "[1, 1]"
+          ],
+          "session_date": [
+            "[new Date(1796250774167), new Date(1793658774167)]"
+          ]
+        },
+        "keysExamined": 16,
+        "seeks": 1,
+        "dupsTested": 0,
+        "dupsDropped": 0,
+        "peakTrackedMemBytes": 0
+      }
+    },
+    "allPlansExecution": []
+  }
+}
