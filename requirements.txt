@@ -1,0 +1,6 @@
+streamlit
+mysql-connector-python
+pymongo
+plotly
+pandas
+python-dotenv
